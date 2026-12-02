@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Create Application - Northstar{% endblock %}
+
+{% block content %}
+
+<h2>Create Application</h2>
+
+{% if error %}
+<p style="color: red;">{{ error }}</p>
+{% endif %}
+
+<form method="POST" action="{{ url_for('create_application') }}">
+
+    <div>
+        <label for="reference">Application reference</label>
+        <input type="text" id="reference" name="reference" required>
+    </div>
+
+    <div>
+        <label for="applicant">Applicant name</label>
+        <input type="text" id="applicant" name="applicant" required>
+    </div>
+
+    <div>
+        <label for="status">Status</label>
+        <select id="status" name="status">
+            <option value="SUBMITTED">Submitted</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="COMPLETED">Completed</option>
+        </select>
+    </div>
+
+    <button type="submit">Create Application</button>
+
+</form>
+
+{% endblock %}

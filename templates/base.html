@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Northstar Property Registry{% endblock %}</title>
+</head>
+
+<body>
+
+    <header>
+        <h1>Northstar Property Registry</h1>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/applications">Applications</a>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>Northstar Property Registry — Demo Application</p>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block title %}Applications - Northstar{% endblock %}
+
+{% block content %}
+
+<h2>Applications</h2>
+
+<p>View and manage property registration applications.</p>
+
+<p>
+    <a href="{{ url_for('create_application') }}">
+        Create new application
+    </a>
+</p>
+
+<form method="GET" action="{{ url_for('applications') }}">
+
+    <label for="search">Search</label>
+
+    <input
+        type="text"
+        id="search"
+        name="search"
+        placeholder="Reference or applicant name"
+        value="{{ search_query }}"
+    >
+
+    <label for="status">Status</label>
+
+    <select id="status" name="status">
+
+        <option value="">All statuses</option>
+
+        <option value="SUBMITTED"
+            {% if status_filter == "SUBMITTED" %}selected{% endif %}>
+            Submitted
+        </option>
+
+        <option value="IN_PROGRESS"
+            {% if status_filter == "IN_PROGRESS" %}selected{% endif %}>
+            In Progress
+        </option>
+
+        <option value="COMPLETED"
+            {% if status_filter == "COMPLETED" %}selected{% endif %}>
+            Completed
+        </option>
+
+    </select>
+
+    <button type="submit">Search</button>
+
+</form>
+
+{% if applications %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>Reference</th>
+                <th>Applicant</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for application in applications %}
+            <tr>
+                <td>
+                    <a href="{{ url_for(
+                        'application_detail',
+                        reference=application.reference
+                    ) }}">
+                        {{ application.reference }}
+                    </a>
+                </td>
+                <td>{{ application.applicant }}</td>
+                <td>{{ application.status }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+{% else %}
+
+    <p>No matching applications found.</p>
+
+{% endif %}
+
+{% endblock %}

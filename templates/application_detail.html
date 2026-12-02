@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ application.reference }} - Northstar
+{% endblock %}
+{% block content %}
+
+<h2>Application Details</h2>
+
+<table>
+    <tr>
+        <th>Reference</th>
+        <td>{{ application.reference }}</td>
+    </tr>
+
+    <tr>
+        <th>Applicant</th>
+        <td>{{ application.applicant }}</td>
+    </tr>
+
+    <tr>
+        <th>Status</th>
+        <td>{{ application.status }}</td>
+    </tr>
+</table>
+
+<h3>Update Application Status</h3>
+
+<form method="POST" action="{{ url_for(
+        'update_application_status',
+        reference=application.reference
+    ) }}">
+
+    <label for="status">New status</label>
+
+    <select id="status" name="status" required>
+
+        {% for status in allowed_transitions %}
+        <option value="{{ status }}">
+            {{ status }}
+        </option>
+        {% endfor %}
+
+    </select>
+
+    <button type="submit">Update Status</button>
+
+</form>
+
+
+<p>
+    <a href="{{ url_for('applications') }}">
+        Back to applications
+    </a>
+</p>
+
+{% endblock %}
