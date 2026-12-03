@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Management Dashboard - Northstar{% endblock %}
+
+{% block content %}
+
+<h2>Management Dashboard</h2>
+
+<h3>Application Overview</h3>
+
+<p>Total applications: {{ total_applications }}</p>
+
+<p>Unassigned applications: {{ unassigned_applications }}</p>
+
+<h3>Applications by Status</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Status</th>
+            <th>Number of Applications</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for status, count in applications_by_status.items() %}
+        <tr>
+            <td>{{ status }}</td>
+            <td>{{ count }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Applications by Caseworker</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Caseworker</th>
+            <th>Assigned Applications</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for caseworker, count in applications_by_caseworker.items() %}
+        <tr>
+            <td>{{ caseworker }}</td>
+            <td>{{ count }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

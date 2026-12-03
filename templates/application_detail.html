@@ -24,6 +24,48 @@
     </tr>
 </table>
 
+<h3>Caseworker Assignment</h3>
+
+{% if application.assigned_caseworker_id %}
+
+    {% for caseworker in caseworkers %}
+        {% if caseworker.id == application.assigned_caseworker_id %}
+            <p>Currently assigned to: {{ caseworker.name }}</p>
+        {% endif %}
+    {% endfor %}
+
+{% else %}
+
+    <p>This application has not been assigned.</p>
+
+{% endif %}
+
+<form method="POST"
+      action="{{ url_for('assign_application', reference=application.reference) }}">
+
+    <label for="caseworker_id">Assign to caseworker:</label>
+
+    <select name="caseworker_id" id="caseworker_id" required>
+        <option value="">Select a caseworker</option>
+
+        {% for caseworker in caseworkers %}
+            <option value="{{ caseworker.id }}">
+                {{ caseworker.name }}
+            </option>
+        {% endfor %}
+
+    </select>
+
+    <button type="submit">Save Assignment</button>
+
+</form>
+
+<p>
+    <a href="{{ url_for('application_history_page', reference=application.reference) }}">
+        View Application History
+    </a>
+</p>
+
 <h3>Update Application Status</h3>
 
 <form method="POST" action="{{ url_for(

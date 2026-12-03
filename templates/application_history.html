@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}
+Application History - Northstar
+{% endblock %}
+
+{% block content %}
+
+<h2>Application History</h2>
+
+<h3>{{ application.reference }}</h3>
+
+<p>Applicant: {{ application.applicant }}</p>
+
+{% if history %}
+
+<table>
+    <thead>
+        <tr>
+            <th>Date and Time</th>
+            <th>Event</th>
+            <th>Previous Status</th>
+            <th>New Status</th>
+            <th>Previous Caseworker ID</th>
+            <th>New Caseworker ID</th>
+            <th>Description</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for event in history %}
+        <tr>
+            <td>{{ event.timestamp.strftime("%d/%m/%Y %H:%M:%S UTC") }}</td>
+            <td>{{ event.event_type }}</td>
+            <td>{{ event.previous_status or "-" }}</td>
+            <td>{{ event.new_status or "-" }}</td>
+            <td>{{ event.previous_caseworker_id or "-" }}</td>
+            <td>{{ event.new_caseworker_id or "-" }}</td>
+            <td>{{ event.description }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% else %}
+
+<p>No history has been recorded for this application yet.</p>
+
+{% endif %}
+
+<p>
+    <a href="{{ url_for('application_detail', reference=application.reference) }}">
+        &larr; Back to application
+    </a>
+</p>
+
+{% endblock %}
