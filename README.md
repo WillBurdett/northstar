@@ -22,3 +22,8 @@ python -m pip freeze > requirements.txt
 ```
 
 Commit the updated `requirements.txt` so other developers can install the same dependencies.
+
+Visit Swagger Documentation locally on:
+```
+http://localhost:8080/swagger-ui/index.html
+```
