@@ -35,4 +35,22 @@ public class CaseworkerRepository {
                 )
         );
     }
+
+    public boolean existsById(Long caseworkerId) {
+        String sql = """
+        SELECT EXISTS (
+            SELECT 1
+            FROM caseworkers
+            WHERE id = ?
+        )
+        """;
+
+        return Boolean.TRUE.equals(
+                jdbcTemplate.getJdbcTemplate().queryForObject(
+                        sql,
+                        Boolean.class,
+                        caseworkerId
+                )
+        );
+    }
 }

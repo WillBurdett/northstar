@@ -1,13 +1,12 @@
 
 package com.northstar.northstar_api.controller;
 
-import com.northstar.northstar_api.model.Application;
-import com.northstar.northstar_api.model.ApplicationHistory;
-import com.northstar.northstar_api.model.UpdateAssignmentRequest;
-import com.northstar.northstar_api.model.UpdateStatusRequest;
+import com.northstar.northstar_api.model.*;
 import com.northstar.northstar_api.service.ApplicationService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
 
@@ -38,9 +37,8 @@ public class ApplicationController {
     public ResponseEntity<Application> getApplicationByReference(
             @PathVariable String reference
     ) {
-        return ResponseEntity.of(
-                applicationService.getApplicationByReference(reference)
-        );
+        Application application = applicationService.getApplicationByReference(reference);
+        return ResponseEntity.ok(application);
     }
 
     @GetMapping("/{reference}/history")
@@ -68,6 +66,23 @@ public class ApplicationController {
     ) {
         applicationService.updateAssignment(reference, request);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping
+    public ResponseEntity<Void> createApplication(
+            @Valid @RequestBody CreateApplicationRequest request
+    ) {
+        String reference = applicationService.createApplication(request);
+
+        return ResponseEntity
+                .created(
+                        ServletUriComponentsBuilder
+                                .fromCurrentContextPath()
+                                .path("/api/applications/{reference}")
+                                .buildAndExpand(reference)
+                                .toUri()
+                )
+                .build();
     }
 
 }

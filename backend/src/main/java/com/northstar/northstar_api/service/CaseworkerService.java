@@ -1,5 +1,6 @@
 package com.northstar.northstar_api.service;
 
+import com.northstar.northstar_api.exception.ResourceNotFoundException;
 import com.northstar.northstar_api.model.Application;
 import com.northstar.northstar_api.model.Caseworker;
 import com.northstar.northstar_api.repository.ApplicationRepository;
@@ -24,6 +25,13 @@ public class CaseworkerService {
     }
 
     public List<Application> getApplicationsForCaseworker(Long caseworkerId) {
+
+        if (!caseworkerRepository.existsById(caseworkerId)) {
+            throw new ResourceNotFoundException(
+                    "Caseworker not found: " + caseworkerId
+            );
+        }
+
         return applicationRepository.findByCaseworkerId(caseworkerId);
     }
 }

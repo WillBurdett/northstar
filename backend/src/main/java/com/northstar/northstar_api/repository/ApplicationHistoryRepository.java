@@ -141,6 +141,33 @@ public class ApplicationHistoryRepository {
         jdbcTemplate.update(sql, parameters);
     }
 
+    public void insertCreatedEvent(
+            Long applicationId,
+            String changedBy,
+            String notes
+    ) {
+        String sql = """
+        INSERT INTO application_history (
+            application_id,
+            event_type,
+            previous_status,
+            new_status,
+            previous_caseworker_id,
+            new_caseworker_id,
+            changed_by,
+            notes
+        )
+        VALUES (?, 'CREATED', NULL, 'SUBMITTED', NULL, NULL, ?, ?)
+        """;
+
+        jdbcTemplate.getJdbcTemplate().update(
+                sql,
+                applicationId,
+                changedBy,
+                notes
+        );
+    }
+
     private ApplicationHistory mapHistory(ResultSet rs)
             throws SQLException {
 

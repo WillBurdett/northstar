@@ -1,5 +1,6 @@
 package com.northstar.northstar_api.service;
 
+import com.northstar.northstar_api.exception.ResourceNotFoundException;
 import com.northstar.northstar_api.model.Application;
 import com.northstar.northstar_api.repository.ApplicationRepository;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,13 @@ public class ApplicantService {
     }
 
     public List<Application> getApplicationsForApplicant(Long applicantId) {
+
+        if (!applicationRepository.applicantExists(applicantId)) {
+            throw new ResourceNotFoundException(
+                    "Applicant not found: " + applicantId
+            );
+        }
+
         return applicationRepository.findByApplicantId(applicantId);
     }
 }

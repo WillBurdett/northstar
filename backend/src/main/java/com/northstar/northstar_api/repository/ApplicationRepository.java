@@ -303,6 +303,89 @@ public class ApplicationRepository {
         );
     }
 
+    public Long createApplication(
+            String reference,
+            Long applicantId,
+            Long propertyId,
+            Long applicationTypeId
+    ) {
+        String sql = """
+        INSERT INTO applications (
+            reference,
+            applicant_id,
+            property_id,
+            application_type_id,
+            status
+        )
+        VALUES (?, ?, ?, ?, 'SUBMITTED')
+        RETURNING id
+        """;
+
+        return jdbcTemplate.getJdbcTemplate().queryForObject(
+                sql,
+                Long.class,
+                reference,
+                applicantId,
+                propertyId,
+                applicationTypeId
+        );
+    }
+
+    public int findNextReferenceNumber() {
+        String sql = """
+        SELECT nextval('application_reference_seq')
+        """;
+
+        Integer result = jdbcTemplate.getJdbcTemplate().queryForObject(
+                sql,
+                Integer.class
+        );
+
+        return result;
+    }
+
+    public boolean applicantExists(Long applicantId) {
+        String sql = """
+        SELECT EXISTS (
+            SELECT 1 FROM applicants WHERE id = ?
+        )
+        """;
+
+        return Boolean.TRUE.equals(
+                jdbcTemplate.getJdbcTemplate().queryForObject(
+                        sql, Boolean.class, applicantId
+                )
+        );
+    }
+
+    public boolean propertyExists(Long propertyId) {
+        String sql = """
+        SELECT EXISTS (
+            SELECT 1 FROM properties WHERE id = ?
+        )
+        """;
+
+        return Boolean.TRUE.equals(
+                jdbcTemplate.getJdbcTemplate().queryForObject(
+                        sql, Boolean.class, propertyId
+                )
+        );
+    }
+
+    public boolean applicationTypeExists(Long applicationTypeId) {
+        String sql = """
+        SELECT EXISTS (
+            SELECT 1 FROM application_types WHERE id = ?
+        )
+        """;
+
+        return Boolean.TRUE.equals(
+                jdbcTemplate.getJdbcTemplate().queryForObject(
+                        sql, Boolean.class, applicationTypeId
+                )
+        );
+    }
+
     private Application mapApplication(ResultSet rs) throws SQLException {
         return new Application(
                 rs.getLong("id"),

@@ -1,5 +1,6 @@
 package com.northstar.northstar_api.service;
 
+import com.northstar.northstar_api.exception.ResourceNotFoundException;
 import com.northstar.northstar_api.model.*;
 import com.northstar.northstar_api.repository.ApplicationRepository;
 import com.northstar.northstar_api.repository.ApplicationHistoryRepository;
@@ -36,10 +37,12 @@ public class ApplicationService {
     }
 
 
-    public Optional<Application> getApplicationByReference(String reference) {
-        return applicationRepository.findByReference(reference);
+    public Application getApplicationByReference(String reference) {
+        return applicationRepository.findByReference(reference)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Application not found: " + reference
+                ));
     }
-
 
     public Optional<List<ApplicationHistory>> getHistoryByReference(
             String reference
@@ -184,6 +187,45 @@ public class ApplicationService {
                 request.changedBy(),
                 request.notes()
         );
+    }
+
+    @Transactional
+    public String createApplication(CreateApplicationRequest request) {
+
+        if (!applicationRepository.applicantExists(request.applicantId())) {
+            throw new IllegalArgumentException("Applicant not found");
+        }
+
+        if (!applicationRepository.propertyExists(request.propertyId())) {
+            throw new IllegalArgumentException("Property not found");
+        }
+
+        if (!applicationRepository.applicationTypeExists(request.applicationTypeId())) {
+            throw new IllegalArgumentException("Application type not found");
+        }
+
+        String reference = generateApplicationReference();
+
+        Long applicationId = applicationRepository.createApplication(
+                reference,
+                request.applicantId(),
+                request.propertyId(),
+                request.applicationTypeId()
+        );
+
+        applicationHistoryRepository.insertCreatedEvent(
+                applicationId,
+                request.changedBy(),
+                request.notes()
+        );
+
+        return reference;
+    }
+
+    private String generateApplicationReference() {
+        int nextNumber = applicationRepository.findNextReferenceNumber();
+
+        return "NS-" + nextNumber;
     }
 
 }
