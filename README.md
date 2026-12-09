@@ -1,4 +1,4 @@
-# Northstar Home and Land Registry System
+# Northstar Property Registry
 
 ### Running locally
 
