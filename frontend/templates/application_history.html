@@ -1,57 +1,138 @@
 {% extends "base.html" %}
 
-{% block title %}
-Application History - Northstar
-{% endblock %}
-
 {% block content %}
+<div class="page-header">
+    <div>
+        <a class="back-link" href="{{ url_for('application_detail', reference=application.reference) }}">
+            &larr; Back to application
+        </a>
+        <h1>Application history</h1>
+        <p class="page-description">
+            Audit trail for application
+            <strong>{{ application.reference }}</strong>
+        </p>
+    </div>
+</div>
 
-<h2>Application History</h2>
+<div class="history-summary">
+    <div>
+        <span class="summary-label">Application reference</span>
+        <strong>{{ application.reference }}</strong>
+    </div>
+    <div>
+        <span class="summary-label">Applicant</span>
+        <strong>{{ application.applicantName }}</strong>
+    </div>
+    <div>
+        <span class="summary-label">Current status</span>
+        <span class="status-badge status-{{ application.status|lower }}">
+            {{ application.status.replace('_', ' ') }}
+        </span>
+    </div>
+</div>
 
-<h3>{{ application.reference }}</h3>
+<section class="panel history-panel">
+    <div class="panel-header">
+        <div>
+            <h2>Activity timeline</h2>
+            <p>Recorded events, assignments and status changes.</p>
+        </div>
+        <span class="history-count">
+            {{ history|length }} event{% if history|length != 1 %}s{% endif %}
+        </span>
+    </div>
 
-<p>Applicant: {{ application.applicant }}</p>
+    {% if history %}
+        <div class="history-timeline">
+            {% for event in history %}
+                <article class="history-event">
+                    <div class="timeline-marker marker-{{ event.eventType|lower }}"></div>
 
-{% if history %}
+                    <div class="history-event-content">
+                        <div class="history-event-header">
+                            <div>
+                                <span class="event-type">
+                                    {{ event.eventType.replace('_', ' ') }}
+                                </span>
 
-<table>
-    <thead>
-        <tr>
-            <th>Date and Time</th>
-            <th>Event</th>
-            <th>Previous Status</th>
-            <th>New Status</th>
-            <th>Previous Caseworker ID</th>
-            <th>New Caseworker ID</th>
-            <th>Description</th>
-        </tr>
-    </thead>
+                                <h3>
+                                    {% if event.eventType == 'CREATED' %}
+                                        Application created
 
-    <tbody>
-        {% for event in history %}
-        <tr>
-            <td>{{ event.timestamp.strftime("%d/%m/%Y %H:%M:%S UTC") }}</td>
-            <td>{{ event.event_type }}</td>
-            <td>{{ event.previous_status or "-" }}</td>
-            <td>{{ event.new_status or "-" }}</td>
-            <td>{{ event.previous_caseworker_id or "-" }}</td>
-            <td>{{ event.new_caseworker_id or "-" }}</td>
-            <td>{{ event.description }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+                                    {% elif event.eventType == 'ASSIGNED' %}
+                                        Application assigned
 
-{% else %}
+                                    {% elif event.eventType == 'REASSIGNED' %}
+                                        Caseworker reassigned
 
-<p>No history has been recorded for this application yet.</p>
+                                    {% elif event.eventType == 'STATUS_CHANGED' %}
+                                        Status updated
 
-{% endif %}
+                                    {% else %}
+                                        {{ event.eventType.replace('_', ' ') }}
+                                    {% endif %}
+                                </h3>
+                            </div>
 
-<p>
-    <a href="{{ url_for('application_detail', reference=application.reference) }}">
-        &larr; Back to application
-    </a>
-</p>
+                            <time>
+                                {{ event.changedAtDisplay }}
+                            </time>
+                        </div>
 
+                        {% if event.eventType == 'STATUS_CHANGED' %}
+                            <div class="history-change">
+                                <span class="change-value">
+                                    {{ event.previousStatus.replace('_', ' ') if event.previousStatus else 'None' }}
+                                </span>
+                                <span class="change-arrow">&rarr;</span>
+                                <span class="change-value change-new">
+                                    {{ event.newStatus.replace('_', ' ') if event.newStatus else 'None' }}
+                                </span>
+                            </div>
+
+                        {% elif event.eventType in ['ASSIGNED', 'REASSIGNED'] %}
+                            <div class="history-change">
+                                <span class="change-value">
+                                    {{ event.previousCaseworker or 'Unassigned' }}
+                                </span>
+                                <span class="change-arrow">&rarr;</span>
+                                <span class="change-value change-new">
+                                    {{ event.newCaseworker or 'Unassigned' }}
+                                </span>
+                            </div>
+
+                            {% if event.previousStatus and event.newStatus and event.previousStatus != event.newStatus %}
+                                <p class="history-secondary-change">
+                                    Status changed from
+                                    <strong>{{ event.previousStatus.replace('_', ' ') }}</strong>
+                                    to
+                                    <strong>{{ event.newStatus.replace('_', ' ') }}</strong>.
+                                </p>
+                            {% endif %}
+                        {% endif %}
+
+                        <div class="history-event-meta">
+                            <span>
+                                <strong>Changed by:</strong>
+                                {{ event.changedBy }}
+                            </span>
+                        </div>
+
+                        {% if event.notes %}
+                            <div class="history-notes">
+                                <span class="notes-label">Notes</span>
+                                <p>{{ event.notes }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No history available</h3>
+            <p>No activity has been recorded for this application yet.</p>
+        </div>
+    {% endif %}
+</section>
 {% endblock %}

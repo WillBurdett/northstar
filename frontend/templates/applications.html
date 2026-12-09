@@ -1,91 +1,195 @@
-
 {% extends "base.html" %}
 
 {% block title %}Applications - Northstar{% endblock %}
 
 {% block content %}
 
-<h2>Applications</h2>
+<div class="page-heading">
+    <div>
+        <h2>Applications</h2>
+        <p class="page-subtitle">
+            View, search and manage property registration applications.
+        </p>
+    </div>
 
-<p>View and manage property registration applications.</p>
-
-<p>
-    <a href="{{ url_for('create_application') }}">
-        Create new application
+    <a href="{{ url_for('create_application') }}" class="button">
+        + New Application
     </a>
-</p>
+</div>
 
-<form method="GET" action="{{ url_for('applications') }}">
 
-    <label for="search">Search</label>
+<section class="filter-panel">
 
-    <input
-        type="text"
-        id="search"
-        name="search"
-        placeholder="Reference or applicant name"
-        value="{{ search_query }}"
+    <form
+        method="GET"
+        action="{{ url_for('applications') }}"
+        class="filter-form"
     >
 
-    <label for="status">Status</label>
+        <div class="filter-field">
+            <label for="search">Search applications</label>
 
-    <select id="status" name="status">
+            <input
+                type="text"
+                id="search"
+                name="search"
+                placeholder="Reference or applicant name"
+                value="{{ search_query }}"
+            >
+        </div>
 
-        <option value="">All statuses</option>
+        <div class="filter-field">
+            <label for="status">Application status</label>
 
-        <option value="SUBMITTED"
-            {% if status_filter == "SUBMITTED" %}selected{% endif %}>
-            Submitted
-        </option>
+            <select id="status" name="status">
 
-        <option value="IN_PROGRESS"
-            {% if status_filter == "IN_PROGRESS" %}selected{% endif %}>
-            In Progress
-        </option>
+                <option value="">All statuses</option>
 
-        <option value="COMPLETED"
-            {% if status_filter == "COMPLETED" %}selected{% endif %}>
-            Completed
-        </option>
+                {% for status in [
+                    "SUBMITTED",
+                    "ASSIGNED",
+                    "IN_PROGRESS",
+                    "AWAITING_INFORMATION",
+                    "COMPLETED",
+                    "REJECTED"
+                ] %}
 
-    </select>
+                    <option
+                        value="{{ status }}"
+                        {% if status_filter == status %}selected{% endif %}
+                    >
+                        {{ status.replace("_", " ") }}
+                    </option>
 
-    <button type="submit">Search</button>
+                {% endfor %}
 
-</form>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="button">
+                Search
+            </button>
+
+            <a
+                href="{{ url_for('applications') }}"
+                class="button button-secondary"
+            >
+                Clear
+            </a>
+        </div>
+
+    </form>
+
+</section>
+
+
+<div class="results-heading">
+
+    <h3>Application records</h3>
+
+    <span class="results-count">
+        {{ applications | length }}
+        result{% if applications | length != 1 %}s{% endif %}
+    </span>
+
+</div>
+
 
 {% if applications %}
 
-    <table>
-        <thead>
-            <tr>
-                <th>Reference</th>
-                <th>Applicant</th>
-                <th>Status</th>
-            </tr>
-        </thead>
+    <div class="table-container">
 
-        <tbody>
-            {% for application in applications %}
-            <tr>
-                <td>
-                    <a href="{{ url_for(
-                        'application_detail',
-                        reference=application.reference
-                    ) }}">
-                        {{ application.reference }}
-                    </a>
-                </td>
-                <td>{{ application.applicant }}</td>
-                <td>{{ application.status }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+        <table class="application-table">
+
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Applicant</th>
+                    <th>Title number</th>
+                    <th>Application type</th>
+                    <th>Status</th>
+                    <th>Caseworker</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for application in applications %}
+
+                    {% set status_class = {
+                        'SUBMITTED': 'status-submitted',
+                        'ASSIGNED': 'status-assigned',
+                        'IN_PROGRESS': 'status-in-progress',
+                        'AWAITING_INFORMATION': 'status-awaiting-information',
+                        'COMPLETED': 'status-completed',
+                        'REJECTED': 'status-rejected'
+                    }.get(application.status, '') %}
+
+                    <tr>
+
+                        <td>
+                            <a
+                                href="{{ url_for(
+                                    'application_detail',
+                                    reference=application.reference
+                                ) }}"
+                                class="reference-link"
+                            >
+                                {{ application.reference }}
+                            </a>
+                        </td>
+
+                        <td>{{ application.applicantName }}</td>
+
+                        <td>{{ application.titleNumber }}</td>
+
+                        <td>{{ application.applicationType }}</td>
+
+                        <td>
+                            <span class="status-badge {{ status_class }}">
+                                {{ application.status.replace("_", " ") }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if application.assignedCaseworker %}
+                                {{ application.assignedCaseworker }}
+                            {% else %}
+                                <span class="unassigned-text">
+                                    Unassigned
+                                </span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
 
 {% else %}
 
-    <p>No matching applications found.</p>
+    <div class="empty-state">
+
+        <h3>No applications found</h3>
+
+        <p>
+            Try changing your search terms or removing the status filter.
+        </p>
+
+        <a
+            href="{{ url_for('applications') }}"
+            class="button button-secondary"
+        >
+            Clear filters
+        </a>
+
+    </div>
 
 {% endif %}
 

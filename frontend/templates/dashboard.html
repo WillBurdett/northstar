@@ -1,55 +1,175 @@
 {% extends "base.html" %}
 
-{% block title %}Management Dashboard - Northstar{% endblock %}
+{% block title %}Dashboard - Northstar{% endblock %}
 
 {% block content %}
 
-<h2>Management Dashboard</h2>
+<div class="page-heading">
+    <div>
+        <h2>Application Dashboard</h2>
+        <p class="page-subtitle">
+            Overview of application volumes, progress and caseworker workloads.
+        </p>
+    </div>
 
-<h3>Application Overview</h3>
+    <a href="{{ url_for('create_application') }}" class="button">
+        + New Application
+    </a>
+</div>
 
-<p>Total applications: {{ total_applications }}</p>
 
-<p>Unassigned applications: {{ unassigned_applications }}</p>
+<div class="dashboard-grid">
 
-<h3>Applications by Status</h3>
+    <div class="dashboard-card">
+        <div class="card-label">Total Applications</div>
+        <p class="dashboard-number">
+            {{ dashboard.totalApplications }}
+        </p>
+    </div>
 
-<table>
-    <thead>
-        <tr>
-            <th>Status</th>
-            <th>Number of Applications</th>
-        </tr>
-    </thead>
+    <div class="dashboard-card orange">
+        <div class="card-label">Unassigned Applications</div>
+        <p class="dashboard-number">
+            {{ dashboard.unassignedApplications }}
+        </p>
+    </div>
 
-    <tbody>
-        {% for status, count in applications_by_status.items() %}
-        <tr>
-            <td>{{ status }}</td>
-            <td>{{ count }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+    <div class="dashboard-card">
+        <div class="card-label">In Progress</div>
+        <p class="dashboard-number">
+            {% set in_progress = dashboard.applicationsByStatus
+                | selectattr('status', 'equalto', 'IN_PROGRESS')
+                | list %}
+            {{ in_progress[0].count if in_progress else 0 }}
+        </p>
+    </div>
 
-<h3>Applications by Caseworker</h3>
+    <div class="dashboard-card green">
+        <div class="card-label">Completed</div>
+        <p class="dashboard-number">
+            {% set completed = dashboard.applicationsByStatus
+                | selectattr('status', 'equalto', 'COMPLETED')
+                | list %}
+            {{ completed[0].count if completed else 0 }}
+        </p>
+    </div>
 
-<table>
-    <thead>
-        <tr>
-            <th>Caseworker</th>
-            <th>Assigned Applications</th>
-        </tr>
-    </thead>
+</div>
 
-    <tbody>
-        {% for caseworker, count in applications_by_caseworker.items() %}
-        <tr>
-            <td>{{ caseworker }}</td>
-            <td>{{ count }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+
+<div class="dashboard-content">
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <h3>Applications by Status</h3>
+        </div>
+
+        <div class="status-list">
+
+            {% for item in dashboard.applicationsByStatus %}
+
+                {% set percentage = (
+                    item.count / dashboard.totalApplications * 100
+                    if dashboard.totalApplications > 0 else 0
+                ) %}
+
+                {% set bar_class = {
+                    'ASSIGNED': 'assigned',
+                    'IN_PROGRESS': 'in-progress',
+                    'AWAITING_INFORMATION': 'awaiting',
+                    'COMPLETED': 'completed',
+                    'REJECTED': 'rejected'
+                }.get(item.status, '') %}
+
+                <div class="status-item">
+
+                    <div class="status-name">
+                        {{ item.status.replace('_', ' ') }}
+                    </div>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-bar {{ bar_class }}"
+                            style="width: {{ percentage }}%;"
+                        ></div>
+                    </div>
+
+                    <div class="status-count">
+                        {{ item.count }}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <section class="panel">
+
+        <div class="panel-heading">
+            <h3>Caseworker Workload</h3>
+        </div>
+
+        {% if dashboard.workloadByCaseworker %}
+
+            <table class="workload-table">
+
+                <thead>
+                    <tr>
+                        <th>Caseworker</th>
+                        <th>Applications</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in dashboard.workloadByCaseworker %}
+
+                        <tr>
+                            <td>{{ item.caseworkerName }}</td>
+
+                            <td class="workload-count">
+                                {{ item.applicationCount }}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        {% else %}
+
+            <div class="empty-state">
+                No assigned applications yet.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<div class="page-heading">
+    <div>
+        <h3>Application Management</h3>
+        <p class="page-subtitle">
+            View and manage applications in the registry.
+        </p>
+    </div>
+
+    <a
+        href="{{ url_for('applications') }}"
+        class="button button-secondary"
+    >
+        View All Applications
+    </a>
+</div>
 
 {% endblock %}

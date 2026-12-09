@@ -1,5 +1,6 @@
 package com.northstar.northstar_api.controller;
 
+import com.northstar.northstar_api.model.Applicant;
 import com.northstar.northstar_api.model.Application;
 import com.northstar.northstar_api.service.ApplicantService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +18,11 @@ public class ApplicantController {
 
     public ApplicantController(ApplicantService applicantService) {
         this.applicantService = applicantService;
+    }
+
+    @GetMapping
+    public List<Applicant> getAllApplicants() {
+        return applicantService.getAllApplicants();
     }
 
     @GetMapping("/{id}/applications")

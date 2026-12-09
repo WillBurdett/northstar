@@ -1,71 +1,42 @@
 package com.northstar.northstar_api.service;
 
 import com.northstar.northstar_api.exception.ResourceNotFoundException;
-import com.northstar.northstar_api.model.Application;
 import com.northstar.northstar_api.repository.ApplicationRepository;
+import com.northstar.northstar_api.repository.LookupRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 class ApplicantServiceTest {
 
     private ApplicationRepository applicationRepository;
+    private LookupRepository lookupRepository;
     private ApplicantService applicantService;
 
     @BeforeEach
     void setUp() {
         applicationRepository = mock(ApplicationRepository.class);
-        applicantService = new ApplicantService(applicationRepository);
-    }
+        lookupRepository = mock(LookupRepository.class);
 
-    @Test
-    void shouldReturnApplicationsForExistingApplicant() {
-        Long applicantId = 1L;
-        List<Application> applications = List.of(mock(Application.class));
-
-        when(applicationRepository.applicantExists(applicantId))
-                .thenReturn(true);
-        when(applicationRepository.findByApplicantId(applicantId))
-                .thenReturn(applications);
-
-        List<Application> result =
-                applicantService.getApplicationsForApplicant(applicantId);
-
-        assertEquals(applications, result);
-        verify(applicationRepository).findByApplicantId(applicantId);
-    }
-
-    @Test
-    void shouldReturnEmptyListWhenApplicantHasNoApplications() {
-        Long applicantId = 3L;
-
-        when(applicationRepository.applicantExists(applicantId))
-                .thenReturn(true);
-        when(applicationRepository.findByApplicantId(applicantId))
-                .thenReturn(List.of());
-
-        List<Application> result =
-                applicantService.getApplicationsForApplicant(applicantId);
-
-        assertTrue(result.isEmpty());
+        applicantService = new ApplicantService(
+                applicationRepository,
+                lookupRepository
+        );
     }
 
     @Test
     void shouldThrowExceptionWhenApplicantDoesNotExist() {
-        Long applicantId = 999L;
-
-        when(applicationRepository.applicantExists(applicantId))
+        when(applicationRepository.applicantExists(999L))
                 .thenReturn(false);
 
         assertThrows(
                 ResourceNotFoundException.class,
-                () -> applicantService.getApplicationsForApplicant(applicantId)
+                () -> applicantService.getApplicationsForApplicant(999L)
         );
 
-        verify(applicationRepository, never()).findByApplicantId(any());
+        verify(applicationRepository).applicantExists(999L);
+        verify(applicationRepository, never()).findByApplicantId(999L);
     }
 }

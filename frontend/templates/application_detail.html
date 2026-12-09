@@ -3,97 +3,292 @@
 {% block title %}
 {{ application.reference }} - Northstar
 {% endblock %}
+
 {% block content %}
 
-<h2>Application Details</h2>
+{% set status_class = {
+    'SUBMITTED': 'status-submitted',
+    'ASSIGNED': 'status-assigned',
+    'IN_PROGRESS': 'status-in-progress',
+    'AWAITING_INFORMATION': 'status-awaiting-information',
+    'COMPLETED': 'status-completed',
+    'REJECTED': 'status-rejected'
+}.get(application.status, '') %}
 
-<table>
-    <tr>
-        <th>Reference</th>
-        <td>{{ application.reference }}</td>
-    </tr>
+<div class="detail-header">
 
-    <tr>
-        <th>Applicant</th>
-        <td>{{ application.applicant }}</td>
-    </tr>
+    <div>
+        <h2>Application Details</h2>
 
-    <tr>
-        <th>Status</th>
-        <td>{{ application.status }}</td>
-    </tr>
-</table>
+        <p class="detail-reference">
+            Reference: <strong>{{ application.reference }}</strong>
+        </p>
+    </div>
 
-<h3>Caseworker Assignment</h3>
+    <a
+        href="{{ url_for('applications') }}"
+        class="button button-secondary"
+    >
+        Back to Applications
+    </a>
 
-{% if application.assigned_caseworker_id %}
+</div>
 
-    {% for caseworker in caseworkers %}
-        {% if caseworker.id == application.assigned_caseworker_id %}
-            <p>Currently assigned to: {{ caseworker.name }}</p>
-        {% endif %}
-    {% endfor %}
 
-{% else %}
-
-    <p>This application has not been assigned.</p>
-
+{% if error %}
+    <div class="error-message">
+        {{ error }}
+    </div>
 {% endif %}
 
-<form method="POST"
-      action="{{ url_for('assign_application', reference=application.reference) }}">
 
-    <label for="caseworker_id">Assign to caseworker:</label>
+<div class="detail-layout">
 
-    <select name="caseworker_id" id="caseworker_id" required>
-        <option value="">Select a caseworker</option>
+    <div class="detail-main">
 
-        {% for caseworker in caseworkers %}
-            <option value="{{ caseworker.id }}">
-                {{ caseworker.name }}
-            </option>
-        {% endfor %}
+        <section class="detail-panel">
 
-    </select>
+            <h3>Application Information</h3>
 
-    <button type="submit">Save Assignment</button>
+            <div class="detail-status">
 
-</form>
+                <span class="detail-status-label">
+                    Current application status
+                </span>
 
-<p>
-    <a href="{{ url_for('application_history_page', reference=application.reference) }}">
-        View Application History
-    </a>
-</p>
+                <div>
+                    <span class="status-badge {{ status_class }}">
+                        {{ application.status.replace("_", " ") }}
+                    </span>
+                </div>
 
-<h3>Update Application Status</h3>
+            </div>
 
-<form method="POST" action="{{ url_for(
-        'update_application_status',
-        reference=application.reference
-    ) }}">
+            <div class="detail-grid">
 
-    <label for="status">New status</label>
+                <div class="detail-field">
+                    <span class="detail-field-label">Applicant</span>
+                    <span class="detail-field-value">
+                        {{ application.applicantName }}
+                    </span>
+                </div>
 
-    <select id="status" name="status" required>
+                <div class="detail-field">
+                    <span class="detail-field-label">Application Type</span>
+                    <span class="detail-field-value">
+                        {{ application.applicationType }}
+                    </span>
+                </div>
 
-        {% for status in allowed_transitions %}
-        <option value="{{ status }}">
-            {{ status }}
-        </option>
-        {% endfor %}
+                <div class="detail-field">
+                    <span class="detail-field-label">Title Number</span>
+                    <span class="detail-field-value">
+                        {{ application.titleNumber }}
+                    </span>
+                </div>
 
-    </select>
+                <div class="detail-field">
+                    <span class="detail-field-label">Assigned Caseworker</span>
+                    <span class="detail-field-value">
+                        {{ application.assignedCaseworker or "Unassigned" }}
+                    </span>
+                </div>
 
-    <button type="submit">Update Status</button>
+                <div class="detail-field full-width">
+                    <span class="detail-field-label">Property Address</span>
+                    <span class="detail-field-value">
+                        {{ application.address }}
+                    </span>
+                </div>
 
-</form>
+                <div class="detail-field">
+                    <span class="detail-field-label">Submitted</span>
+                    <span class="detail-field-value">
+                        {{ application.submittedAt }}
+                    </span>
+                </div>
+
+                <div class="detail-field">
+                    <span class="detail-field-label">Last Updated</span>
+                    <span class="detail-field-value">
+                        {{ application.updatedAt }}
+                    </span>
+                </div>
+
+            </div>
+
+        </section>
 
 
-<p>
-    <a href="{{ url_for('applications') }}">
-        Back to applications
-    </a>
-</p>
+        <section class="detail-panel">
+
+            <h3>Application History</h3>
+
+            <p>
+                View the record of status changes and caseworker
+                assignments for this application.
+            </p>
+
+            <a
+                href="{{ url_for(
+                    'application_history_page',
+                    reference=application.reference
+                ) }}"
+                class="button button-secondary"
+            >
+                View Application History
+            </a>
+
+        </section>
+
+    </div>
+
+
+    <div class="detail-sidebar">
+
+        <section class="detail-panel">
+
+            <h3>Caseworker Assignment</h3>
+
+            {% if application.assignedCaseworker %}
+
+                <div class="current-assignment">
+                    Currently assigned to:
+                    <strong>{{ application.assignedCaseworker }}</strong>
+                </div>
+
+            {% else %}
+
+                <div class="current-assignment">
+                    This application has not been assigned yet.
+                </div>
+
+            {% endif %}
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'assign_application',
+                    reference=application.reference
+                ) }}"
+                class="detail-form"
+            >
+
+                <label for="caseworker_id">
+                    Assign or reassign caseworker
+                </label>
+
+                <select
+                    name="caseworker_id"
+                    id="caseworker_id"
+                    required
+                >
+
+                    <option value="">Select a caseworker</option>
+
+                    {% for caseworker in caseworkers %}
+
+                        <option
+                            value="{{ caseworker.id }}"
+                            {% if not caseworker.active %}disabled{% endif %}
+                        >
+                            {{ caseworker.fullName }}
+                            {% if not caseworker.active %}(Inactive){% endif %}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label for="assignment_notes">
+                    Assignment notes (optional)
+                </label>
+
+                <textarea
+                    name="notes"
+                    id="assignment_notes"
+                    rows="3"
+                    maxlength="1000"
+                    placeholder="Add any relevant notes..."
+                ></textarea>
+
+                <button type="submit" class="button">
+                    Save Assignment
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <section class="detail-panel">
+
+            <h3>Update Status</h3>
+
+            {% if allowed_transitions %}
+
+                <p>
+                    Select the next permitted status for this application.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'update_application_status_page',
+                        reference=application.reference
+                    ) }}"
+                    class="detail-form"
+                >
+
+                    <label for="status">New status</label>
+
+                    <select
+                        id="status"
+                        name="status"
+                        required
+                    >
+
+                        {% for status in allowed_transitions %}
+
+                            <option value="{{ status }}">
+                                {{ status.replace("_", " ") }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <label for="status_notes">
+                        Status notes (optional)
+                    </label>
+
+                    <textarea
+                        name="notes"
+                        id="status_notes"
+                        rows="3"
+                        maxlength="1000"
+                        placeholder="Add a reason or update..."
+                    ></textarea>
+
+                    <button type="submit" class="button">
+                        Update Status
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <div class="terminal-message">
+                    This application has reached a terminal status.
+                    No further status changes are available.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</div>
 
 {% endblock %}
