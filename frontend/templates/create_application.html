@@ -1,116 +1,217 @@
 {% extends "base.html" %}
 
-{% block title %}Create Application - Northstar{% endblock %}
+{% block title %}New Application - Northstar{% endblock %}
 
 {% block content %}
 
-<h2>Create Application</h2>
-
-<p>
-    Select the applicant, property and application type
-    to register a new application.
-</p>
-
-{% if error %}
-    <p style="color: red;">{{ error }}</p>
-{% endif %}
-
-<form method="POST" action="{{ url_for('create_application') }}">
-
+<div class="detail-header">
     <div>
-        <label for="applicant_id">Applicant</label>
+        <a href="{{ url_for('applications') }}" class="back-link">
+            ← Back to applications
+        </a>
 
-        <select
-            id="applicant_id"
-            name="applicant_id"
-            required
-        >
-            <option value="">Select an applicant</option>
+        <h2>New Application</h2>
 
-            {% for applicant in applicants %}
-                <option
-                    value="{{ applicant.id }}"
-                    {% if form_data.get('applicant_id') == applicant.id|string %}
-                        selected
-                    {% endif %}
-                >
-                    {{ applicant.fullName }} ({{ applicant.email }})
-                </option>
-            {% endfor %}
-        </select>
+        <p class="page-description">
+            Register a new application in the Northstar system.
+            Complete the details below to create a case.
+        </p>
     </div>
+</div>
 
-    <br>
+<div class="create-layout">
 
-    <div>
-        <label for="property_id">Property</label>
+    <main class="create-main">
 
-        <select
-            id="property_id"
-            name="property_id"
-            required
-        >
-            <option value="">Select a property</option>
+        <section class="detail-panel">
 
-            {% for property in properties %}
-                <option
-                    value="{{ property.id }}"
-                    {% if form_data.get('property_id') == property.id|string %}
-                        selected
-                    {% endif %}
-                >
-                    {{ property.titleNumber }} -
-                    {{ property.addressLine }},
-                    {{ property.postcode }}
-                </option>
-            {% endfor %}
-        </select>
-    </div>
+            <div class="panel-header">
+                <div>
+                    <h3>Application details</h3>
+                    <p class="form-intro">
+                        Enter the applicant, property and application type.
+                    </p>
+                </div>
+            </div>
 
-    <br>
+            {% if error %}
+                <div class="error-message" role="alert">
+                    <strong>Unable to create application</strong>
+                    <p>{{ error }}</p>
+                </div>
+            {% endif %}
 
-    <div>
-        <label for="application_type_id">Application type</label>
+            <form
+                method="POST"
+                action="{{ url_for('create_application') }}"
+                class="create-form"
+            >
 
-        <select
-            id="application_type_id"
-            name="application_type_id"
-            required
-        >
-            <option value="">Select an application type</option>
+                <div class="form-section">
+                    <h4>Applicant information</h4>
 
-            {% for application_type in application_types %}
-                <option
-                    value="{{ application_type.id }}"
-                    {% if form_data.get('application_type_id') == application_type.id|string %}
-                        selected
-                    {% endif %}
-                >
-                    {{ application_type.name }}
-                </option>
-            {% endfor %}
-        </select>
-    </div>
+                    <div class="form-field">
+                        <label for="applicant_id">Applicant</label>
 
-    <br>
+                        <select
+                            id="applicant_id"
+                            name="applicant_id"
+                            required
+                        >
+                            <option value="">Select an applicant</option>
 
-    <div>
-        <label for="notes">Notes (optional)</label>
+                            {% for applicant in applicants %}
+                                <option
+                                    value="{{ applicant.id }}"
+                                    {% if form_data.get('applicant_id') == applicant.id|string %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ applicant.fullName }} ({{ applicant.email }})
+                                </option>
+                            {% endfor %}
+                        </select>
 
-        <textarea
-            id="notes"
-            name="notes"
-            rows="4"
-            maxlength="1000"
-        >{{ form_data.get('notes', '') }}</textarea>
-    </div>
+                        <small>
+                            Select the person submitting the application.
+                        </small>
+                    </div>
+                </div>
 
-    <br>
+                <div class="form-section">
+                    <h4>Property information</h4>
 
-    <button type="submit">Create Application</button>
+                    <div class="form-field">
+                        <label for="property_id">Property</label>
 
-    <a href="{{ url_for('applications') }}">Cancel</a>
+                        <select
+                            id="property_id"
+                            name="property_id"
+                            required
+                        >
+                            <option value="">Select a property</option>
 
-</form>
+                            {% for property in properties %}
+                                <option
+                                    value="{{ property.id }}"
+                                    {% if form_data.get('property_id') == property.id|string %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ property.titleNumber }} -
+                                    {{ property.addressLine }},
+                                    {{ property.postcode }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <small>
+                            Select the property associated with this application.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>Application classification</h4>
+
+                    <div class="form-field">
+                        <label for="application_type_id">
+                            Application type
+                        </label>
+
+                        <select
+                            id="application_type_id"
+                            name="application_type_id"
+                            required
+                        >
+                            <option value="">
+                                Select an application type
+                            </option>
+
+                            {% for application_type in application_types %}
+                                <option
+                                    value="{{ application_type.id }}"
+                                    {% if form_data.get('application_type_id') == application_type.id|string %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ application_type.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>Additional information</h4>
+
+                    <div class="form-field">
+                        <label for="notes">Notes <span>(optional)</span></label>
+
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            rows="4"
+                            maxlength="1000"
+                            placeholder="Enter any relevant information about this application..."
+                        >{{ form_data.get('notes', '') }}</textarea>
+
+                        <small>
+                            Maximum 1,000 characters.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a
+                        href="{{ url_for('applications') }}"
+                        class="button button-secondary"
+                    >
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="button button-primary">
+                        Create application
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+    </main>
+
+    <aside class="create-sidebar">
+        <section class="detail-panel guidance-panel">
+            <h3>Before creating</h3>
+
+            <p>
+                Check that the information entered is accurate.
+            </p>
+
+            <ul>
+                <li>Select the correct applicant.</li>
+                <li>Confirm the property's title number.</li>
+                <li>Choose the appropriate application type.</li>
+                <li>Add any useful notes for the case.</li>
+            </ul>
+        </section>
+
+        <section class="detail-panel guidance-panel">
+            <h3>What happens next?</h3>
+
+            <p>
+                Once created, the application will:
+            </p>
+
+            <ul>
+                <li>Receive a unique application reference.</li>
+                <li>Start with the status <strong>SUBMITTED</strong>.</li>
+                <li>Appear in the applications list.</li>
+                <li>Be available for manager assignment.</li>
+            </ul>
+        </section>
+    </aside>
+
+</div>
 
 {% endblock %}

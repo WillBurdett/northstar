@@ -150,6 +150,24 @@ def test_assign_caseworker_redirects_to_detail(client):
     mock_assignment.assert_called_once()
 
 
+def test_assign_caseworker_redirects_when_caseworker_id_is_invalid(client):
+    response = client.post(
+        "/applications/NS-1010/assignment",
+        data={
+            "caseworker_id": "",
+            "notes": ""
+        }
+    )
+
+    assert response.status_code == 302
+
+    location = response.headers["Location"]
+
+    assert "/applications/NS-1010" in location
+    assert "error=" in location
+    assert "Please+select+a+valid+caseworker" in location
+
+
 def test_create_application_rejects_invalid_ids(client):
     with patch("app.get_applicants", return_value=[]), \
          patch("app.get_properties", return_value=[]), \
@@ -223,4 +241,21 @@ def test_update_status_handles_missing_application(client):
         )
 
     assert response.status_code == 404
-    assert b"Application not found" in response.data              
+    assert b"Application not found" in response.data
+
+
+def test_assign_caseworker_displays_friendly_error_for_duplicate_assignment(client):
+    with patch(
+        "app.update_application_assignment",
+        side_effect=ApiError("Bad Request", 400)
+    ):
+        response = client.post(
+            "/applications/NS-1010/assignment",
+            data={
+                "caseworker_id": "2",
+                "notes": ""
+            }
+        )
+
+    assert response.status_code == 302
+    assert "error=" in response.headers["Location"]

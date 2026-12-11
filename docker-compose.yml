@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: northstar-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: northstar
+      POSTGRES_USER: northstar
+      POSTGRES_PASSWORD: northstar_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - northstar_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U northstar -d northstar"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: northstar-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/northstar
+      SPRING_DATASOURCE_USERNAME: northstar
+      SPRING_DATASOURCE_PASSWORD: northstar_dev_password
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: northstar-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      NORTHSTAR_API_URL: http://backend:8080/api
+    ports:
+      - "5000:5000"
+
+volumes:
+  northstar_data:

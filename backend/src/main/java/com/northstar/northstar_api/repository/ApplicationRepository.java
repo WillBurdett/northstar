@@ -37,6 +37,7 @@ public class ApplicationRepository {
                 p.address_line,
                 at.name AS application_type,
                 a.status,
+                a.assigned_caseworker_id,
                 cw.full_name AS assigned_caseworker,
                 a.submitted_at,
                 a.updated_at
@@ -96,6 +97,7 @@ public class ApplicationRepository {
             p.address_line,
             at.name AS application_type,
             a.status,
+            a.assigned_caseworker_id,
             cw.full_name AS assigned_caseworker,
             a.submitted_at,
             a.updated_at
@@ -217,6 +219,7 @@ public class ApplicationRepository {
         );
     }
 
+
     public List<Application> findByCaseworkerId(Long caseworkerId) {
         String sql = """
         SELECT
@@ -227,6 +230,7 @@ public class ApplicationRepository {
             p.address_line,
             at.name AS application_type,
             a.status,
+            a.assigned_caseworker_id,
             c.full_name AS assigned_caseworker,
             a.submitted_at,
             a.updated_at
@@ -253,12 +257,14 @@ public class ApplicationRepository {
                         rs.getString("address_line"),
                         rs.getString("application_type"),
                         rs.getString("status"),
+                        rs.getObject("assigned_caseworker_id", Long.class),
                         rs.getString("assigned_caseworker"),
                         rs.getObject("submitted_at", OffsetDateTime.class),
                         rs.getObject("updated_at", OffsetDateTime.class)
                 )
         );
     }
+
 
     public List<Application> findByApplicantId(Long applicantId) {
         String sql = """
@@ -270,6 +276,7 @@ public class ApplicationRepository {
             p.address_line,
             at.name AS application_type,
             a.status,
+            a.assigned_caseworker_id,
             c.full_name AS assigned_caseworker,
             a.submitted_at,
             a.updated_at
@@ -296,6 +303,7 @@ public class ApplicationRepository {
                         rs.getString("address_line"),
                         rs.getString("application_type"),
                         rs.getString("status"),
+                        rs.getObject("assigned_caseworker_id", Long.class),
                         rs.getString("assigned_caseworker"),
                         rs.getObject("submitted_at", OffsetDateTime.class),
                         rs.getObject("updated_at", OffsetDateTime.class)
@@ -395,6 +403,7 @@ public class ApplicationRepository {
                 rs.getString("address_line"),
                 rs.getString("application_type"),
                 rs.getString("status"),
+                rs.getObject("assigned_caseworker_id", Long.class),
                 rs.getString("assigned_caseworker"),
                 rs.getObject("submitted_at", OffsetDateTime.class),
                 rs.getObject("updated_at", OffsetDateTime.class)

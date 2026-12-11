@@ -36,8 +36,9 @@
 
 
 {% if error %}
-    <div class="error-message">
-        {{ error }}
+    <div class="error-message" role="alert">
+        <strong>Unable to complete action</strong>
+        <p>{{ error }}</p>
     </div>
 {% endif %}
 
@@ -178,27 +179,33 @@
                     Assign or reassign caseworker
                 </label>
 
-                <select
-                    name="caseworker_id"
-                    id="caseworker_id"
-                    required
-                >
+                
+            <select
+                name="caseworker_id"
+                id="caseworker_id"
+                required
+            >
+                <option value="">Select a caseworker</option>
 
-                    <option value="">Select a caseworker</option>
+                {% for caseworker in caseworkers %}
+                    <option
+                        value="{{ caseworker.id }}"
+                        {% if caseworker.id == application.assignedCaseworkerId %}
+                            selected disabled
+                        {% elif not caseworker.active %}
+                            disabled
+                        {% endif %}
+                    >
+                        {{ caseworker.fullName }}
+                        {% if caseworker.id == application.assignedCaseworkerId %}
+                            (Currently assigned)
+                        {% elif not caseworker.active %}
+                            (Inactive)
+                        {% endif %}
+                    </option>
+                {% endfor %}
+            </select>
 
-                    {% for caseworker in caseworkers %}
-
-                        <option
-                            value="{{ caseworker.id }}"
-                            {% if not caseworker.active %}disabled{% endif %}
-                        >
-                            {{ caseworker.fullName }}
-                            {% if not caseworker.active %}(Inactive){% endif %}
-                        </option>
-
-                    {% endfor %}
-
-                </select>
 
                 <label for="assignment_notes">
                     Assignment notes (optional)

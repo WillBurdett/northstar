@@ -209,27 +209,23 @@ def update_application_status_page(reference):
     )
 
 
-@app.route(
-    "/applications/<reference>/assignment",
-    methods=["POST"]
-)
+
+
+@app.route("/applications/<reference>/assignment", methods=["POST"])
 def assign_application(reference):
-
-    caseworker_id = request.form.get(
-        "caseworker_id",
-        ""
-    ).strip()
-
+    caseworker_id = request.form.get("caseworker_id", "").strip()
     notes = request.form.get("notes", "").strip()
 
     try:
         caseworker_id = int(caseworker_id)
-
         if caseworker_id <= 0:
             raise ValueError
-
     except ValueError:
-        return "Please select a valid caseworker.", 400
+        return redirect(url_for(
+            "application_detail",
+            reference=reference,
+            error="Please select a valid caseworker."
+        ))
 
     try:
         update_application_assignment(
@@ -243,17 +239,29 @@ def assign_application(reference):
         if exception.status_code == 404:
             return handle_api_error(exception)
 
-        return redirect(
-            url_for(
-                "application_detail",
-                reference=reference,
-                error=str(exception)
+        if exception.status_code == 400:
+            error_message = (
+                "The assignment could not be saved. "
+                "The selected caseworker may already be assigned "
+                "or may not be eligible. Please choose a different "
+                "active caseworker."
             )
-        )
+        else:
+            error_message = (
+                "An unexpected error occurred while saving "
+                "the assignment. Please try again."
+            )
 
-    return redirect(
-        url_for("application_detail", reference=reference)
-    )
+        return redirect(url_for(
+            "application_detail",
+            reference=reference,
+            error=error_message
+        ))
+
+    return redirect(url_for(
+        "application_detail",
+        reference=reference
+    ))
 
 
 @app.route("/applications/<reference>/history")

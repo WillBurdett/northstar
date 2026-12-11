@@ -10,6 +10,7 @@ public record Application(
         String address,
         String applicationType,
         String status,
+        Long assignedCaseworkerId,
         String assignedCaseworker,
         OffsetDateTime submittedAt,
         OffsetDateTime updatedAt
