@@ -67,7 +67,6 @@ def format_timestamp(timestamp):
         return parsed.strftime("%d %B %Y, %H:%M:%S")
 
     except (ValueError, TypeError) as exception:
-        print("TIMESTAMP PARSE ERROR:", repr(exception))
         return str(timestamp)
 
 
@@ -140,8 +139,6 @@ def application_detail(reference):
 
     try:
         application = get_application(reference)
-        print("SUBMITTED:", repr(application.get("submittedAt")))
-        print("UPDATED:", repr(application.get("updatedAt")))
         caseworkers = get_caseworkers()
 
     except ApiError as exception:
@@ -159,9 +156,6 @@ def application_detail(reference):
     application["updatedAt"] = format_timestamp(
         application.get("updatedAt")
     )
-
-    print("FORMATTED SUBMITTED:", repr(application["submittedAt"]))
-    print("FORMATTED UPDATED:", repr(application["updatedAt"]))
 
     return render_template(
         "application_detail.html",
