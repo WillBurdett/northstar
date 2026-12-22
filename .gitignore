@@ -6,6 +6,7 @@ __pycache__/
 # Environment variables and secrets
 .env
 .env.*
+!.env.example
 
 # Java / Maven
 target/

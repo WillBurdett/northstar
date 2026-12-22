@@ -5,9 +5,9 @@ services:
     container_name: northstar-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: northstar
-      POSTGRES_USER: northstar
-      POSTGRES_PASSWORD: northstar_dev_password
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
@@ -27,9 +27,9 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/northstar
-      SPRING_DATASOURCE_USERNAME: northstar
-      SPRING_DATASOURCE_PASSWORD: northstar_dev_password
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "8080:8080"
 
